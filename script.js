@@ -11,16 +11,21 @@ function collect(){return {...draft,title:$('title').value,subject:$('subject').
 function valid(e){if(!e.questions.length){alert('Agrega preguntas.');return false}for(let i=0;i<e.questions.length;i++){let q=e.questions[i];if(!q.text.trim()){alert('Falta el enunciado de la pregunta '+(i+1));return false}if(['choice','multi','truefalse'].includes(q.type)){if(q.options.filter(x=>x.trim()).length<2||(q.type==='multi'?!q.correct.length:!q.options[q.correct]?.trim())){alert('Revisa opciones y clave de la pregunta '+(i+1));return false}}}return true}
 function enc(o){let b=new TextEncoder().encode(JSON.stringify(o)),s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';let b=atob(s);return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))}
-function createLink(){let e=collect();if(!valid(e))return;let u=location.href.split('#')[0]+'#quiz='+enc(e);$('link').value=u;$('linkbox').classList.remove('hidden');$('linkmsg').textContent='Enlace listo para copiar.'}
+function createLink(){let e=collect();if(!valid(e))return;let studentUrl=new URL('estudiante.html',window.location.href);let u=studentUrl.href.split('#')[0]+'#quiz='+enc(e);$('link').value=u;$('linkbox').classList.remove('hidden');$('linkmsg').textContent='Enlace listo para compartir con tus estudiantes.'}
 async function copyLink(){try{await navigator.clipboard.writeText($('link').value);$('linkmsg').textContent='Enlace copiado.'}catch(e){$('link').select();document.execCommand('copy');$('linkmsg').textContent='Selecciona y copia el enlace.'}}
-function previewLink(){location.hash=$('link').value.split('#')[1];loadLink()}
+function previewLink(){if($('link').value)window.open($('link').value,'_blank','noopener');}
 function exportExam(){let e=collect();if(!valid(e))return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(e,null,2)],{type:'application/json'}));a.href=u;a.download='Examen_Herramientas_Digitales_IA.json';a.click();URL.revokeObjectURL(u)}
 function importExam(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{draft=JSON.parse(r.result);initEditor()}catch(e){alert('Archivo JSON no válido.')}};r.readAsText(f)}
-function loadLink(){try{let m=location.hash.match(/quiz=(.+)$/);if(!m)return false;exam=dec(m[1]);if(!validQuiet(exam))throw 0;$('joinTitle').textContent=exam.title;$('joinIntro').textContent=exam.intro;$('joinTime').textContent=exam.minutes?exam.minutes+' minutos':'Sin límite';$('joinCount').textContent=exam.questions.length;show('join');return true}catch(e){alert('Enlace de examen no válido.');return false}}
+function loadLink(){try{let m=location.hash.match(/quiz=(.+)$/);if(!m)return false;exam=dec(m[1]);if(!validQuiet(exam))throw 0;$('joinTitle').textContent=exam.title;$('joinIntro').textContent=exam.intro;$('joinTime').textContent='01:30 por pregunta';$('joinCount').textContent=exam.questions.length;show('join');return true}catch(e){alert('Enlace de examen no válido.');return false}}
 function validQuiet(e){return e&&Array.isArray(e.questions)&&e.questions.length&&e.questions.every(q=>q.text&&['choice','multi','truefalse'].includes(q.type))}
-function startGame(){if(!$('student').value.trim()){alert('Escribe tu nombre.');return}idx=0;score=0;answers=[];remaining=exam.minutes*60;start=Date.now();$('playTitle').textContent=exam.title;$('playSubject').textContent=exam.subject;show('play');renderQ();if(exam.minutes){updateClock();timer=setInterval(()=>{remaining--;updateClock();if(remaining<=0){clearInterval(timer);finish(true)}},1000)}else $('clock').textContent='∞'}
+function startGame(){
+  if(!$('student').value.trim()){alert('Escribe tu nombre.');return}
+  idx=0;score=0;answers=[];remaining=90;start=Date.now();
+  $('playTitle').textContent=exam.title;$('playSubject').textContent=exam.subject;
+  show('play');renderQ();startQuestionTimer();
+}
 function updateClock(){$('clock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');if(remaining<=30)$('clock').style.color='#ff8c9e'}
-function renderQ(){locked=false;selected=null;multi=[];let q=exam.questions[idx];$('counter').textContent=`Pregunta ${idx+1} de ${exam.questions.length}`;$('pct').textContent=Math.round(idx/exam.questions.length*100)+'%';$('progress').style.width=idx/exam.questions.length*100+'%';$('feedback').classList.add('hidden');$('check').classList.remove('hidden');$('next').classList.add('hidden');$('qarea').innerHTML=`<h2>${esc(q.text)}</h2>`+q.options.map((o,j)=>`<button class="answer" data-n="${j}" onclick="${q.type==='multi'?'togglePick(this)':'pick(this)'}">${String.fromCharCode(65+j)}. ${esc(o)} ${q.type==='multi'?'<small>(puedes marcar varias)</small>':''}</button>`).join('');$('scorelive').textContent=score}
+function renderQ(){locked=false;selected=null;multi=[];let q=exam.questions[idx];$('counter').textContent=`Pregunta ${idx+1} de ${exam.questions.length}`;$('pct').textContent=Math.round(idx/exam.questions.length*100)+'%';$('progress').style.width=idx/exam.questions.length*100+'%';$('feedback').classList.add('hidden');$('check').classList.remove('hidden');$('next').classList.add('hidden');$('qarea').innerHTML=`<h2>${esc(q.text)}</h2>`+q.options.map((o,j)=>`<button class="answer" data-n="${j}" onclick="${q.type==='multi'?'togglePick(this)':'pick(this)'}">${String.fromCharCode(65+j)}. ${esc(o)} ${q.type==='multi'?'<small>(puedes marcar varias)</small>':''}</button>`).join('');if($('scorelive'))$('scorelive').textContent=score}
 function pick(el){document.querySelectorAll('.answer').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selected=Number(el.dataset.n)}
 function togglePick(el){let n=Number(el.dataset.n);if(multi.includes(n)){multi=multi.filter(x=>x!==n);el.classList.remove('selected')}else{multi.push(n);el.classList.add('selected')}}
 function checkAnswer(){if(locked)return;let q=exam.questions[idx],ok=false,given='';if(q.type==='multi'){if(!multi.length){alert('Marca al menos una opción.');return}let a=[...q.correct].sort(),b=[...multi].sort();ok=a.length===b.length&&a.every((v,i)=>v===b[i]);given=multi.map(i=>q.options[i]).join('; ')}else{if(selected===null){alert('Selecciona una respuesta.');return}ok=selected===q.correct;given=q.options[selected]}if(ok)score+=exam.points;let expected=q.type==='multi'?q.correct.map(i=>q.options[i]).join('; '):q.options[q.correct];answers.push({text:q.text,ok,given,expected});locked=true;$('feedback').className='feedback '+(ok?'good':'bad');$('feedback').innerHTML=(ok?'✅ ¡Correcto!':'❌ Respuesta incorrecta.')+(ok?'':`<br><small>Respuesta esperada: ${esc(expected)}</small>`);$('check').classList.add('hidden');$('next').classList.remove('hidden');$('next').textContent=idx===exam.questions.length-1?'Ver resultados →':'Siguiente →'}
@@ -29,7 +34,18 @@ function finish(timeUp){clearInterval(timer);let correct=answers.filter(x=>x.ok)
 function rankKey(){return 'gameexam_rank_'+(exam.title||'quiz').toLowerCase().replace(/[^a-z0-9]+/g,'_')}
 function saveRank(x){let a=[];try{a=JSON.parse(localStorage.getItem(rankKey())||'[]')}catch(e){}a.push(x);a.sort((x,y)=>y.score-x.score||y.percent-x.percent||x.date-y.date);localStorage.setItem(rankKey(),JSON.stringify(a.slice(0,30)))}
 function renderRank(){let a=[];try{a=JSON.parse(localStorage.getItem(rankKey())||'[]')}catch(e){}$('ranking').innerHTML=a.length?a.slice(0,10).map((x,i)=>`<div class="rank"><b>${i+1}.</b><span>${esc(x.name)}</span><b>${x.score} pts</b></div>`).join(''):'Todavía no hay resultados guardados en este dispositivo.'}
-window.addEventListener('load',()=>{if(!loadLink())initEditor()});
+window.addEventListener('load',()=>{
+  if(loadLink()) return;
+  if($('editor')) {
+    initEditor();
+  } else {
+    show('join');
+    $('joinTitle').textContent='Examen pendiente';
+    $('joinIntro').textContent='Solicita a tu docente el enlace del examen para ingresar al concurso.';
+    $('joinTime').textContent='01:30 por pregunta';
+    $('joinCount').textContent='—';
+  }
+});
 
 // ---- Dinero acumulado y comodines del concurso ----
 const prizeSteps = [1000,2000,3000,5000,8000,12000,20000,30000,50000,75000,100000,150000,250000,400000,600000,800000,1000000];
@@ -105,3 +121,48 @@ finish=function(timeUp){
   const grade=$('grade');if(grade&&!grade.dataset.prize){grade.after(note);grade.dataset.prize='1';}
   drawLadder();
 };
+
+
+// Cronómetro individual: 90 segundos por pregunta.
+function startQuestionTimer(){
+  clearInterval(timer);
+  remaining=90;
+  if($('clock')){$('clock').style.color='';updateClock();}
+  timer=setInterval(()=>{
+    if(locked){clearInterval(timer);return;}
+    remaining--;
+    updateClock();
+    if(remaining<=0)timeOutQuestion();
+  },1000);
+}
+function timeOutQuestion(){
+  clearInterval(timer);
+  if(locked)return;
+  const q=exam.questions[idx];
+  const expected=q.type==='multi'?q.correct.map(i=>q.options[i]).join('; '):q.options[q.correct];
+  answers.push({text:q.text,ok:false,given:'Tiempo agotado',expected,timeOut:true});
+  locked=true;
+  $('feedback').className='feedback bad';
+  $('feedback').innerHTML='⏰ ¡Se acabó el tiempo! Esta pregunta cuenta como incorrecta.';
+  $('check').classList.add('hidden');
+  $('next').classList.remove('hidden');
+  $('next').textContent=idx===exam.questions.length-1?'Ver resultados →':'Continuar →';
+  drawLadder();
+}
+
+// Detener el reloj al confirmar respuesta o utilizar el comodín de pasar.
+const checkAnswerWithTimer=checkAnswer;
+checkAnswer=function(){checkAnswerWithTimer();if(locked)clearInterval(timer);drawLadder();};
+
+const nextQWithTimer=nextQ;
+nextQ=function(){
+  clearInterval(timer);
+  nextQWithTimer();
+  if(idx<exam.questions.length && $('play').classList.contains('active'))startQuestionTimer();
+  drawLadder();
+};
+
+// Si se utiliza el comodín de pasar, detener el reloj.
+const useSkipWithTimer=useSkip;
+useSkip=function(){useSkipWithTimer();if(locked)clearInterval(timer);};
+

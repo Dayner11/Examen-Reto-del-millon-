@@ -77,3 +77,156 @@ footer{
 /* Fondo alternativo si no se encuentra la imagen img/IMG20261130131103.jpg */
 body{background-color:#07152f;background-image:linear-gradient(145deg,#07152fdd,#091027ee),url('img/IMG20261130131103.jpg');}
 
+
+/* ===== VISTA DE BIENVENIDA: AJUSTADA A LA CAPTURA DE REFERENCIA ===== */
+body{
+  background-image:url('img/IMG20261130131103.jpg');
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+header{
+  min-height:64px;
+  padding:10px max(24px, calc((100% - 1300px)/2));
+  background:#06122b;
+  border-bottom:2px solid #d7ad4d;
+}
+.logo{font-size:1.12rem;font-weight:950}
+header .tag{font-size:.76rem;padding:8px 13px}
+main{
+  width:min(100% - 32px, 1290px);
+  max-width:1290px;
+  margin:36px auto 0;
+  padding:0;
+}
+#join .panel{
+  min-height:614px;
+  padding:34px 38px 32px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(17,39,81,.98),rgba(7,23,53,.98));
+  border:1px solid #31558a;
+  box-shadow:0 18px 55px #0008;
+}
+#join .eyebrow{
+  margin-top:2px;
+  font-size:.82rem;
+  letter-spacing:1.4px;
+  font-weight:950;
+  color:#59e6ff;
+}
+#join h1{
+  width:100%;
+  max-width:1120px;
+  margin:18px auto 18px;
+  font-size:clamp(2.5rem,4.55vw,4rem);
+  line-height:1.06;
+  font-weight:950;
+  letter-spacing:-1.4px;
+  color:#f7f8ff;
+}
+#join #joinIntro{
+  max-width:1180px;
+  margin:0 auto 20px;
+  font-size:1.17rem;
+  line-height:1.5;
+  color:#b8c8e8;
+}
+#join .field{
+  width:min(100%,625px);
+  margin:2px auto 0!important;
+  text-align:left!important;
+}
+#join .field label{
+  margin-bottom:8px;
+  font-size:1rem;
+  font-weight:800;
+  color:#f5f7ff;
+}
+#join #student{
+  min-height:58px;
+  padding:13px 15px;
+  border-radius:14px;
+  border:1px solid #7184b2;
+  background:#0a1532;
+  font-size:1.05rem;
+}
+#join .stat{
+  margin:42px auto 0;
+  padding:13px 17px;
+  border-radius:15px;
+  background:#10264a;
+  border:1px solid #49628f;
+  color:#f2f5ff;
+  font-size:1.1rem;
+}
+#join .actions{
+  justify-content:center;
+  margin-top:40px;
+}
+#join .actions button{
+  min-height:52px;
+  padding:14px 22px;
+  border-radius:14px;
+  font-size:1rem;
+  font-weight:950;
+}
+#join .primary{
+  background:linear-gradient(100deg,#d59b31,#f4d06a);
+  color:#17213a;
+}
+footer{
+  margin:60px auto 20px;
+  padding:0 16px 8px;
+  color:#fff;
+  text-align:center;
+  font-family:Verdana,Geneva,Tahoma,sans-serif;
+  font-size:clamp(1.6rem,3vw,2.5rem);
+  line-height:1.2;
+  text-shadow:0 2px 8px #0008;
+}
+@media(max-width:760px){
+  header{min-height:58px;padding:9px 16px}
+  .logo{font-size:.95rem}
+  header .tag{font-size:.62rem;padding:6px 9px}
+  main{
+    width:calc(100% - 24px);
+    margin:20px auto 0;
+  }
+  #join .panel{
+    min-height:0;
+    padding:25px 17px 27px;
+    border-radius:18px;
+  }
+  #join .eyebrow{font-size:.68rem;letter-spacing:1px}
+  #join h1{
+    margin:17px auto 14px;
+    font-size:clamp(2rem,8vw,3rem);
+    line-height:1.08;
+    letter-spacing:-.6px;
+  }
+  #join #joinIntro{
+    font-size:.98rem;
+    line-height:1.45;
+    margin-bottom:18px;
+  }
+  #join .field{width:100%}
+  #join #student{min-height:50px;font-size:1rem}
+  #join .stat{
+    margin-top:25px;
+    padding:10px 12px;
+    font-size:.91rem;
+  }
+  #join .actions{margin-top:25px}
+  #join .actions button{width:100%;max-width:300px}
+  footer{margin:34px auto 18px;font-size:1.7rem}
+}
+@media(max-width:380px){
+  #join h1{font-size:1.85rem}
+  #join #joinIntro{font-size:.9rem}
+  header .tag{font-size:.56rem}
+}

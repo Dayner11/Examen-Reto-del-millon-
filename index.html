@@ -1,28 +1,25 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reto del Millón · DAYNERKORP</title>
-<link rel="stylesheet" href="styles.css"></head><body><header><div class="logo">RETO<span> DEL MILLÓN</span></div><span class="tag">EXAMEN UNIDAD 3 y 4  </span></header><main>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reto del Millón · Panel del docente</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="logo">RETO<span> DEL MILLÓN</span></div>
+  <span class="tag">PANEL DEL DOCENTE</span>
+</header>
+<main>
 <section id="editor" class="screen active"><div class="panel"><div class="eyebrow">PANEL DEL DOCENTE</div><h1>Tu examen, convertido en <span class="accent">desafío.</span></h1><p class="muted">El examen de Herramientas Digitales, IA y Ciudadanía Digital ya está cargado. Puedes editar preguntas y generar un enlace para compartir.</p>
 <div class="grid"><div class="field"><label>Título</label><input id="title"></div><div class="field"><label>Materia / grupo</label><input id="subject"></div></div><div class="field"><label>Mensaje de bienvenida</label><textarea id="intro"></textarea></div><div class="grid"><div class="field"><label>Tiempo total (minutos; 0 = sin límite)</label><input id="minutes" type="number" min="0"></div><div class="field"><label>Puntos por pregunta</label><input id="points" type="number" min="1"></div></div>
 <hr><div class="row"><h2>Banco de preguntas</h2><span class="tag" id="count"></span></div><div id="questions"></div>
 <div class="actions"><button class="secondary" onclick="addQ('choice')">＋ Opción múltiple</button><button class="secondary" onclick="addQ('multi')">☑ Selección múltiple</button><button class="secondary" onclick="addQ('truefalse')">✓ Verdadero / falso</button><button class="primary" onclick="createLink()">🔗 Generar enlace</button><button class="secondary" onclick="exportExam()">⬇ Exportar JSON</button><label class="file">⬆ Importar JSON<input hidden type="file" accept=".json" onchange="importExam(event)"></label></div>
 <div id="linkbox" class="card hidden"><div class="eyebrow">ENLACE DEL EXAMEN</div><p class="muted small">Comparte este enlace. Para que funcione desde otros dispositivos, publica primero este archivo HTML en un hosting estático (Netlify o GitHub Pages).</p><input id="link" readonly><div class="actions"><button class="green" onclick="copyLink()">Copiar enlace</button><button class="secondary" onclick="previewLink()">Vista de estudiante</button></div><p id="linkmsg" class="muted small"></p></div>
 </div></section>
-<section id="join" class="screen"><div class="panel center"><div class="eyebrow">QUIEN QUIERE SER MILLONARIO EN ESTA NAVIDAD</div><h1 id="joinTitle"></h1><p id="joinIntro" class="muted"></p><div class="field" style="max-width:500px;margin:20px auto;text-align:left"><label>Nombre completo</label><input id="student" placeholder="Escribe tu nombre"></div><p class="stat" style="display:inline-block">⏱ <b id="joinTime"></b> · 🎯 <b id="joinCount"></b> preguntas</p><div class="actions" style="justify-content:center"><button class="primary" onclick="startGame()">Comenzar reto millonario ▶</button></div></div></section>
-<section id="play" class="screen"><div class="show-wrap">
-<div class="show-top"><div><div class="eyebrow">RETO DEL MILLÓN</div><h2 id="playTitle"></h2><span id="playSubject" class="muted small"></span></div><div class="show-clock">⏱ <b id="clock">∞</b></div></div>
-<div class="show-layout"><div class="question-stage"><div class="stage-meta"><span id="counter"></span><span id="pct"></span></div><div class="bar"><div id="progress"></div></div><div class="lifelines"><button id="life5050" class="lifeline" onclick="use5050()">½ 50:50</button><button id="lifeAudience" class="lifeline" onclick="useAudience()">👥 Público</button><button id="lifeSkip" class="lifeline" onclick="useSkip()">⏭ Pasar</button></div><div id="qarea"></div><div id="feedback" class="feedback hidden"></div><div class="actions"><button id="check" class="primary" onclick="checkAnswer()">Respuesta definitiva</button><button id="next" class="pink hidden" onclick="nextQ()">Continuar →</button></div></div>
-<aside class="ladder-panel"><div class="ladder-title">TU PREMIO ACUMULADO</div>
-<div class="money-total" id="moneyTotal">$0 MXN</div>
-<div class="money-caption">Aumenta con cada respuesta correcta</div>
-<div id="ladder"></div></aside></div></div></section>
-<section id="result" class="screen"><div class="panel"><div class="center"><div class="eyebrow">RETO COMPLETADO</div><h1 id="rtitle"></h1><p id="rsubject" class="muted"></p></div><div id="rscore" class="score"></div><p id="grade" class="center"></p><div class="grid"><div class="stat center">✅ Correctas: <b id="right"></b></div><div class="stat center">❌ Incorrectas: <b id="wrong"></b></div></div><p><b>Estudiante:</b> <span id="rname"></span></p><p><b>Fecha:</b> <span id="rdate"></span></p><p><b>Tiempo utilizado:</b> <span id="elapsed"></span></p><hr><h2>Revisión de respuestas</h2><div id="review"></div><hr><h2>🏆 Tabla de posiciones</h2><p class="muted small">En esta versión, el ranking se conserva en el navegador/dispositivo donde se presenta el examen.</p><div id="ranking"></div><p class="printonly small">DAYNERKORP · Reporte individual</p></div><div class="actions no-print"><button class="primary" onclick="window.print()">🖨 Imprimir / Guardar PDF</button><button class="secondary" onclick="show('editor')">Volver al editor</button></div></section>
 </main>
-<footer >@DAYNERKORP</footer>
+<footer>@DAYNERKORP</footer>
 <script src="script.js" defer></script>
-<div id="audienceModal" class="audience-modal hidden" role="dialog" aria-modal="true" aria-labelledby="audienceTitle">
-  <div class="audience-card">
-    <div class="audience-head"><span class="audience-icon">👥</span><div><div class="eyebrow">COMODÍN ESPECIAL</div><h2 id="audienceTitle">El público opina</h2><p>Así votaría la audiencia para esta pregunta</p></div></div>
-    <div id="audienceBars" class="audience-bars"></div>
-    <div class="audience-foot"><span>📣 ¡Confía en tu intuición!</span><button class="primary" onclick="closeAudience()">Volver al concurso</button></div>
-  </div>
-</div>
-</body></html> Y 
+</body>
+</html>

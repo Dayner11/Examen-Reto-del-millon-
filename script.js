@@ -9,66 +9,46 @@ function addQ(type){draft.questions.push({type,text:'',options:type==='truefalse
 function addOption(i){draft.questions[i].options.push('');renderEditor()}function removeQ(i){draft.questions.splice(i,1);renderEditor()}
 function collect(){return {...draft,title:$('title').value,subject:$('subject').value,intro:$('intro').value,minutes:Math.max(0,Number($('minutes').value)||0),points:Math.max(1,Number($('points').value)||10)}}
 function valid(e){if(!e.questions.length){alert('Agrega preguntas.');return false}for(let i=0;i<e.questions.length;i++){let q=e.questions[i];if(!q.text.trim()){alert('Falta el enunciado de la pregunta '+(i+1));return false}if(['choice','multi','truefalse'].includes(q.type)){if(q.options.filter(x=>x.trim()).length<2||(q.type==='multi'?!q.correct.length:!q.options[q.correct]?.trim())){alert('Revisa opciones y clave de la pregunta '+(i+1));return false}}}return true}
-function enc(o){
-  const bytes=new TextEncoder().encode(JSON.stringify(o));
-  let binary='';
-  bytes.forEach(byte=>binary+=String.fromCharCode(byte));
-  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
+function enc(o){let b=new TextEncoder().encode(JSON.stringify(o)),s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(s){
-  let token=String(s||'').trim().replace(/-/g,'+').replace(/_/g,'/');
-  token=token.replace(/\s/g,'');
-  while(token.length%4)token+='=';
-  const binary=atob(token);
-  const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
-  // TextDecoder handles Spanish accents and emoji in the exam content.
-  return JSON.parse(new TextDecoder().decode(bytes));
+  s=String(s||'').trim().replace(/-/g,'+').replace(/_/g,'/').replace(/\s/g,'');
+  while(s.length%4)s+='=';
+  const binary=atob(s);
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const json=typeof TextDecoder!=='undefined'
+    ? new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+    : decodeURIComponent(Array.from(bytes,b=>'%'+b.toString(16).padStart(2,'0')).join(''));
+  return JSON.parse(json);
 }
-function createLink(){
-  const e=collect();
-  if(!valid(e))return;
-  // GitHub Pages project site: keep the repository path and open the student page.
-  const studentUrl=new URL('estudiante.html',window.location.href);
-  $('link').value=studentUrl.origin+studentUrl.pathname+'#quiz='+enc(e);
-  $('linkbox').classList.remove('hidden');
-  $('linkmsg').textContent='Enlace listo. Abre la vista del estudiante para comprobarlo antes de compartir.';
-}
+function createLink(){let e=collect();if(!valid(e))return;let studentUrl=new URL('estudiante.html',window.location.href);let u=studentUrl.href.split('#')[0]+'#quiz='+enc(e);$('link').value=u;$('linkbox').classList.remove('hidden');$('linkmsg').textContent='Enlace listo para compartir con tus estudiantes.'}
 async function copyLink(){try{await navigator.clipboard.writeText($('link').value);$('linkmsg').textContent='Enlace copiado.'}catch(e){$('link').select();document.execCommand('copy');$('linkmsg').textContent='Selecciona y copia el enlace.'}}
 function previewLink(){if($('link').value)window.open($('link').value,'_blank','noopener');}
 function exportExam(){let e=collect();if(!valid(e))return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(e,null,2)],{type:'application/json'}));a.href=u;a.download='Examen_Herramientas_Digitales_IA.json';a.click();URL.revokeObjectURL(u)}
 function importExam(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{draft=JSON.parse(r.result);initEditor()}catch(e){alert('Archivo JSON no válido.')}};r.readAsText(f)}
 function loadLink(){
-  const hash=String(location.hash||'');
-  const match=hash.match(/(?:^|[#&])quiz=([^&]+)/);
+  const hash=String(window.location.hash||'');
+  const match=hash.match(/(?:^|[&#])quiz=([^&]+)/);
   if(!match)return false;
   try{
     exam=dec(match[1]);
-    if(!validQuiet(exam))throw new Error('El contenido decodificado no tiene preguntas válidas.');
+    if(!validQuiet(exam))throw new Error('Estructura del examen incompleta');
     $('joinTitle').textContent=exam.title||'Reto del Millón';
     $('joinIntro').textContent=exam.intro||'Responde las preguntas del examen.';
-    $('joinTime').textContent='01:30 por pregunta';
+    $('joinTime').textContent=Number(exam.minutes)>0?exam.minutes+' min':'Sin límite';
     $('joinCount').textContent=exam.questions.length;
     show('join');
+    return true;
   }catch(err){
-    console.error('Error al leer el examen:',err);
+    console.error('Error al interpretar el enlace:',err);
+    show('join');
     $('joinTitle').textContent='No se pudo leer el examen';
-    $('joinIntro').textContent='El enlace llegó, pero sus datos no pudieron interpretarse. Pide al docente que copie el enlace nuevo completo, sin recortarlo.';
+    $('joinIntro').textContent='El enlace llegó, pero sus datos no se pudieron interpretar. Genera y copia un enlace nuevo desde el panel docente publicado.';
     $('joinTime').textContent='—';
     $('joinCount').textContent='—';
+    return true;
   }
-  return true;
 }
-function validQuiet(e){
-  if(!e||!Array.isArray(e.questions)||e.questions.length===0)return false;
-  return e.questions.every(q=>{
-    if(!q||typeof q.text!=='string'||!q.text.trim())return false;
-    if(!Array.isArray(q.options)||q.options.length<2)return false;
-    if(q.type==='multi'){
-      return Array.isArray(q.correct)&&q.correct.length>0&&q.correct.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);
-    }
-    return Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.options.length;
-  });
-}
+function validQuiet(e){return e&&Array.isArray(e.questions)&&e.questions.length&&e.questions.every(q=>q.text&&['choice','multi','truefalse'].includes(q.type))}
 function startGame(){
   if(!$('student').value.trim()){alert('Escribe tu nombre.');return}
   idx=0;score=0;answers=[];remaining=90;start=Date.now();
@@ -216,3 +196,4 @@ nextQ=function(){
 // Si se utiliza el comodín de pasar, detener el reloj.
 const useSkipWithTimer=useSkip;
 useSkip=function(){useSkipWithTimer();if(locked)clearInterval(timer);};
+

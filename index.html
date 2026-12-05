@@ -12,15 +12,15 @@
   <span class="tag">PANEL DEL DOCENTE</span>
 </header>
 <main>
-<section id="editor" class="screen active"><div class="panel"><div class="eyebrow">PANEL DEL DOCENTE</div><h1>Tu examen, convertido en <span class="accent">desafío.</span></h1><p class="muted">El examen de Herramientas Digitales, IA y Ciudadanía Digital ya está cargado. Puedes editar preguntas y generar un enlace para compartir.</p>
+<section id="editor" class="screen active"><div class="panel"><div class="eyebrow">PANEL DEL DOCENTE</div><h1>Tu examen, convertido en <span class="accent">desafío.</span></h1><p class="muted">El examen de Herramientas Digitales, IA y Ciudadanía Digital ya está cargado. Abre directamente la vista del estudiante para revisar el examen publicado.</p>
 <div class="grid"><div class="field"><label>Título</label><input id="title"></div><div class="field"><label>Materia / grupo</label><input id="subject"></div></div><div class="field"><label>Mensaje de bienvenida</label><textarea id="intro"></textarea></div><div class="grid"><div class="field"><label>Tiempo total (minutos; 0 = sin límite)</label><input id="minutes" type="number" min="0"></div><div class="field"><label>Puntos por pregunta</label><input id="points" type="number" min="1"></div></div>
 <hr><div class="row"><h2>Banco de preguntas</h2><span class="tag" id="count"></span></div><div id="questions"></div>
-<div class="actions"><button class="secondary" onclick="addQ('choice')">＋ Opción múltiple</button><button class="secondary" onclick="addQ('multi')">☑ Selección múltiple</button><button class="secondary" onclick="addQ('truefalse')">✓ Verdadero / falso</button><button class="primary" onclick="createLink()">🔗 Generar enlace</button><button class="secondary" onclick="exportExam()">⬇ Exportar JSON</button><label class="file">⬆ Importar JSON<input hidden type="file" accept=".json" onchange="importExam(event)"></label></div>
-<div id="linkbox" class="card hidden"><div class="eyebrow">ENLACE DEL EXAMEN</div><p class="muted small">Comparte este enlace. Para que funcione desde otros dispositivos, publica primero este archivo HTML en un hosting estático (Netlify o GitHub Pages).</p><input id="link" readonly><div class="actions"><button class="green" onclick="copyLink()">Copiar enlace</button><button class="secondary" onclick="previewLink()">Vista de estudiante</button></div><p id="linkmsg" class="muted small"></p></div>
+<div class="actions"><button class="secondary" onclick="addQ('choice')">＋ Opción múltiple</button><button class="secondary" onclick="addQ('multi')">☑ Selección múltiple</button><button class="secondary" onclick="addQ('truefalse')">✓ Verdadero / falso</button><button class="primary" onclick="window.location.href='./estudiante.html'">🎓 Abrir examen del estudiante</button><button class="secondary" onclick="exportExam()">⬇ Exportar JSON</button><label class="file">⬆ Importar JSON<input hidden type="file" accept=".json" onchange="importExam(event)"></label></div>
 </div></section>
 </main>
 <footer>@DAYNERKORP</footer>
 <script src="script.js" defer></script>
 </body>
 </html>
+
 

@@ -1,0 +1,20 @@
+RETO DEL MILLÓN - GAMEEXAM STUDIO
+
+1. Sube index.html, styles.css y script.js juntos a la misma carpeta pública de tu servidor.
+2. Abre la dirección pública de index.html.
+3. El docente puede generar un enlace del examen para compartirlo.
+4. El alumno escribe su nombre y juega la escalera de 17 preguntas.
+5. Al finalizar puede imprimir o guardar su resultado como PDF.
+
+Incluye:
+- Diseño de concurso original inspirado en programas de preguntas y premios.
+- Escalera de 17 niveles.
+- Comodines 50:50, votación del público y pasar pregunta.
+- Temporizador, revisión de respuestas y reporte imprimible.
+- Editor, importación/exportación JSON y enlace compartible.
+
+IMPORTANTE:
+- El comodín del público genera una votación simulada para ambientar el juego.
+- El ranking se guarda localmente en el navegador/dispositivo. No es un ranking centralizado.
+- La escalera es simbólica; no entrega premios económicos reales.
+- Para compartir el examen entre dispositivos, publica los tres archivos en un hosting.

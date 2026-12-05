@@ -16,19 +16,20 @@ function enc(o){
   return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function dec(s){
-  s=String(s||'').trim().replace(/-/g,'+').replace(/_/g,'/');
-  while(s.length%4)s+='=';
-  const binary=atob(s);
+  let token=String(s||'').trim().replace(/-/g,'+').replace(/_/g,'/');
+  token=token.replace(/\s/g,'');
+  while(token.length%4)token+='=';
+  const binary=atob(token);
   const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
-  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  // TextDecoder handles Spanish accents and emoji in the exam content.
+  return JSON.parse(new TextDecoder().decode(bytes));
 }
 function createLink(){
   const e=collect();
   if(!valid(e))return;
   // GitHub Pages project site: keep the repository path and open the student page.
-  const studentUrl=new URL('./estudiante.html',window.location.href);
-  studentUrl.hash='quiz='+enc(e);
-  $('link').value=studentUrl.href;
+  const studentUrl=new URL('estudiante.html',window.location.href);
+  $('link').value=studentUrl.origin+studentUrl.pathname+'#quiz='+enc(e);
   $('linkbox').classList.remove('hidden');
   $('linkmsg').textContent='Enlace listo. Abre la vista del estudiante para comprobarlo antes de compartir.';
 }
@@ -37,35 +38,34 @@ function previewLink(){if($('link').value)window.open($('link').value,'_blank','
 function exportExam(){let e=collect();if(!valid(e))return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(e,null,2)],{type:'application/json'}));a.href=u;a.download='Examen_Herramientas_Digitales_IA.json';a.click();URL.revokeObjectURL(u)}
 function importExam(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{draft=JSON.parse(r.result);initEditor()}catch(e){alert('Archivo JSON no válido.')}};r.readAsText(f)}
 function loadLink(){
+  const hash=String(location.hash||'');
+  const match=hash.match(/(?:^|[#&])quiz=([^&]+)/);
+  if(!match)return false;
   try{
-    const raw=location.hash.startsWith('#')?location.hash.slice(1):location.hash;
-    const match=raw.match(/(?:^|&)quiz=([^&]+)/);
-    if(!match)return false;
-    exam=dec(decodeURIComponent(match[1]));
-    if(!validQuiet(exam))throw new Error('Estructura del examen incompleta');
+    exam=dec(match[1]);
+    if(!validQuiet(exam))throw new Error('El contenido decodificado no tiene preguntas válidas.');
     $('joinTitle').textContent=exam.title||'Reto del Millón';
     $('joinIntro').textContent=exam.intro||'Responde las preguntas del examen.';
     $('joinTime').textContent='01:30 por pregunta';
     $('joinCount').textContent=exam.questions.length;
     show('join');
-    return true;
-  }catch(e){
-    console.error('No se pudo cargar el examen desde el enlace:',e);
-    $('joinTitle').textContent='Enlace de examen no válido';
-    $('joinIntro').textContent='Solicita al docente que genere nuevamente el enlace desde la página publicada en GitHub Pages.';
+  }catch(err){
+    console.error('Error al leer el examen:',err);
+    $('joinTitle').textContent='No se pudo leer el examen';
+    $('joinIntro').textContent='El enlace llegó, pero sus datos no pudieron interpretarse. Pide al docente que copie el enlace nuevo completo, sin recortarlo.';
     $('joinTime').textContent='—';
     $('joinCount').textContent='—';
-    show('join');
-    return true;
   }
+  return true;
 }
 function validQuiet(e){
   if(!e||!Array.isArray(e.questions)||e.questions.length===0)return false;
   return e.questions.every(q=>{
     if(!q||typeof q.text!=='string'||!q.text.trim())return false;
-    if(!['choice','multi','truefalse'].includes(q.type))return false;
     if(!Array.isArray(q.options)||q.options.length<2)return false;
-    if(q.type==='multi')return Array.isArray(q.correct)&&q.correct.length>0&&q.correct.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);
+    if(q.type==='multi'){
+      return Array.isArray(q.correct)&&q.correct.length>0&&q.correct.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);
+    }
     return Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.options.length;
   });
 }

@@ -9,15 +9,66 @@ function addQ(type){draft.questions.push({type,text:'',options:type==='truefalse
 function addOption(i){draft.questions[i].options.push('');renderEditor()}function removeQ(i){draft.questions.splice(i,1);renderEditor()}
 function collect(){return {...draft,title:$('title').value,subject:$('subject').value,intro:$('intro').value,minutes:Math.max(0,Number($('minutes').value)||0),points:Math.max(1,Number($('points').value)||10)}}
 function valid(e){if(!e.questions.length){alert('Agrega preguntas.');return false}for(let i=0;i<e.questions.length;i++){let q=e.questions[i];if(!q.text.trim()){alert('Falta el enunciado de la pregunta '+(i+1));return false}if(['choice','multi','truefalse'].includes(q.type)){if(q.options.filter(x=>x.trim()).length<2||(q.type==='multi'?!q.correct.length:!q.options[q.correct]?.trim())){alert('Revisa opciones y clave de la pregunta '+(i+1));return false}}}return true}
-function enc(o){let b=new TextEncoder().encode(JSON.stringify(o)),s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';let b=atob(s);return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))}
-function createLink(){let e=collect();if(!valid(e))return;let studentUrl=new URL('estudiante.html',window.location.href);let u=studentUrl.href.split('#')[0]+'#quiz='+enc(e);$('link').value=u;$('linkbox').classList.remove('hidden');$('linkmsg').textContent='Enlace listo para compartir con tus estudiantes.'}
+function enc(o){
+  const bytes=new TextEncoder().encode(JSON.stringify(o));
+  let binary='';
+  bytes.forEach(byte=>binary+=String.fromCharCode(byte));
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function dec(s){
+  s=String(s||'').trim().replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4)s+='=';
+  const binary=atob(s);
+  const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+}
+function createLink(){
+  const e=collect();
+  if(!valid(e))return;
+  // GitHub Pages project site: keep the repository path and open the student page.
+  const studentUrl=new URL('./estudiante.html',window.location.href);
+  studentUrl.hash='quiz='+enc(e);
+  $('link').value=studentUrl.href;
+  $('linkbox').classList.remove('hidden');
+  $('linkmsg').textContent='Enlace listo. Abre la vista del estudiante para comprobarlo antes de compartir.';
+}
 async function copyLink(){try{await navigator.clipboard.writeText($('link').value);$('linkmsg').textContent='Enlace copiado.'}catch(e){$('link').select();document.execCommand('copy');$('linkmsg').textContent='Selecciona y copia el enlace.'}}
 function previewLink(){if($('link').value)window.open($('link').value,'_blank','noopener');}
 function exportExam(){let e=collect();if(!valid(e))return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(e,null,2)],{type:'application/json'}));a.href=u;a.download='Examen_Herramientas_Digitales_IA.json';a.click();URL.revokeObjectURL(u)}
 function importExam(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{draft=JSON.parse(r.result);initEditor()}catch(e){alert('Archivo JSON no válido.')}};r.readAsText(f)}
-function loadLink(){try{let m=location.hash.match(/quiz=(.+)$/);if(!m)return false;exam=dec(m[1]);if(!validQuiet(exam))throw 0;$('joinTitle').textContent=exam.title;$('joinIntro').textContent=exam.intro;$('joinTime').textContent='01:30 por pregunta';$('joinCount').textContent=exam.questions.length;show('join');return true}catch(e){alert('Enlace de examen no válido.');return false}}
-function validQuiet(e){return e&&Array.isArray(e.questions)&&e.questions.length&&e.questions.every(q=>q.text&&['choice','multi','truefalse'].includes(q.type))}
+function loadLink(){
+  try{
+    const raw=location.hash.startsWith('#')?location.hash.slice(1):location.hash;
+    const match=raw.match(/(?:^|&)quiz=([^&]+)/);
+    if(!match)return false;
+    exam=dec(decodeURIComponent(match[1]));
+    if(!validQuiet(exam))throw new Error('Estructura del examen incompleta');
+    $('joinTitle').textContent=exam.title||'Reto del Millón';
+    $('joinIntro').textContent=exam.intro||'Responde las preguntas del examen.';
+    $('joinTime').textContent='01:30 por pregunta';
+    $('joinCount').textContent=exam.questions.length;
+    show('join');
+    return true;
+  }catch(e){
+    console.error('No se pudo cargar el examen desde el enlace:',e);
+    $('joinTitle').textContent='Enlace de examen no válido';
+    $('joinIntro').textContent='Solicita al docente que genere nuevamente el enlace desde la página publicada en GitHub Pages.';
+    $('joinTime').textContent='—';
+    $('joinCount').textContent='—';
+    show('join');
+    return true;
+  }
+}
+function validQuiet(e){
+  if(!e||!Array.isArray(e.questions)||e.questions.length===0)return false;
+  return e.questions.every(q=>{
+    if(!q||typeof q.text!=='string'||!q.text.trim())return false;
+    if(!['choice','multi','truefalse'].includes(q.type))return false;
+    if(!Array.isArray(q.options)||q.options.length<2)return false;
+    if(q.type==='multi')return Array.isArray(q.correct)&&q.correct.length>0&&q.correct.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);
+    return Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.options.length;
+  });
+}
 function startGame(){
   if(!$('student').value.trim()){alert('Escribe tu nombre.');return}
   idx=0;score=0;answers=[];remaining=90;start=Date.now();
@@ -165,4 +216,3 @@ nextQ=function(){
 // Si se utiliza el comodín de pasar, detener el reloj.
 const useSkipWithTimer=useSkip;
 useSkip=function(){useSkipWithTimer();if(locked)clearInterval(timer);};
-

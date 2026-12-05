@@ -73,3 +73,7 @@ footer{
 .audience-row strong{text-align:right;color:#ffe29a;font-size:1rem}
 .audience-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c9d5ee;border-top:1px solid #52628a;padding-top:16px;font-size:.85rem}
 @media(max-width:600px){.audience-card{padding:17px}.audience-row{grid-template-columns:1fr 1.1fr 42px;gap:7px}.audience-option{font-size:.75rem}.audience-foot{align-items:flex-start;flex-direction:column}.ladder-panel #ladder{grid-template-columns:1fr 1fr}}
+
+/* Fondo alternativo si no se encuentra la imagen img/IMG20261130131103.jpg */
+body{background-color:#07152f;background-image:linear-gradient(145deg,#07152fdd,#091027ee),url('img/IMG20261130131103.jpg');}
+
